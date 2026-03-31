@@ -22,26 +22,38 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Cache uv venv
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: venv-${{ runner.os }}-${{ hashFiles('uv.lock') }}
+          restore-keys: |
+            venv-${{ runner.os }}-
+
+      - name: Install pex
+        run: uv tool install pex
+
+      - name: Sync dependencies
+        run: uv sync --frozen
+
       - name: Bootstrap Pants
         uses: pantsbuild/actions/init-pants@v9
         with:
-          # v5+ caches the setup-python usage automatically, so we don't need to specify it unless we want to control it,
-          # but we definitely don't pass pants-version here (it's in pants.toml).
           gha-cache-key: pants-cache-${{ runner.os }}-v0
 
-      - name: Install dependencies
-        run: |
-          pip install uv
-          uv sync
-
       - name: Lint check
-        run: |
-          pants check ::
+        run: "pants check ::"
 
       - name: Run Tests
-        run: |
-          pants test ::
+        run: "pants test ::"
 
-      - name: Verify dependency installation only
+      - name: Build PEX binaries (uv + pex --venv-repository)
+        run: ./scripts/build_pex.sh
+
+      - name: Verify PEX binaries
         run: |
-          uv pip check
+          ./dist/app_1.pex --version
+          ./dist/app_2.pex --version
