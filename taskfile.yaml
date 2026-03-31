@@ -48,3 +48,18 @@ tasks:
     desc: "Correr tests (pytest)"
     cmds:
       - uv run pytest
+
+  build:
+    desc: "Build PEX binaries from uv venv (bypasses Pants lockfiles)"
+    cmds:
+      - ./scripts/build_pex.sh {{.CLI_ARGS}}
+
+  build-app1:
+    desc: "Build PEX for app_1 only"
+    cmds:
+      - ./scripts/build_pex.sh app_1
+
+  build-app2:
+    desc: "Build PEX for app_2 only"
+    cmds:
+      - ./scripts/build_pex.sh app_2
